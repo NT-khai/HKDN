@@ -1,0 +1,185 @@
+openapi: 3.0.3
+info:
+  title: Module 3 Diagnose Contract 2
+  version: 0.1.0
+  description: Bản nháp cho PoC. Đối chiếu với file BE trước khi tích hợp.
+paths:
+  /internal/v1/ai/diagnose:
+    post:
+      operationId: diagnoseCode
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DiagnoseRequest'
+      responses:
+        '200':
+          description: Hướng dẫn theo cấp độ.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiagnoseResponse'
+        '400':
+          description: INVALID_PAYLOAD
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '502':
+          description: AI_ENGINE_UNAVAILABLE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '504':
+          description: AI_TIMEOUT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+components:
+  schemas:
+    RequestId:
+      type: string
+      format: uuid
+      pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$'
+    Level:
+      type: string
+      enum: [Level 1, Level 2, Level 3]
+    DiagnoseRequest:
+      type: object
+      required: [request_id, session_id, hint_level]
+      anyOf:
+        - required: [message]
+          properties:
+            message:
+              type: string
+              pattern: '\S'
+        - required: [code_snippet]
+          properties:
+            code_snippet:
+              type: string
+              pattern: '\S'
+      properties:
+        request_id:
+          $ref: '#/components/schemas/RequestId'
+        session_id:
+          $ref: '#/components/schemas/RequestId'
+        user_id:
+          type: string
+          nullable: true
+        use_user_docs:
+          type: boolean
+          default: true
+        message:
+          type: string
+          nullable: true
+        code_snippet:
+          type: string
+          nullable: true
+        relative_path:
+          type: string
+          nullable: true
+          description: Đường dẫn tương đối của snippet trong workspace. Trường đề xuất thêm.
+        line_offset:
+          type: integer
+          minimum: 1
+          nullable: true
+          description: Dòng đầu snippet theo hệ 1-based nếu biết.
+        language:
+          type: string
+          nullable: true
+          default: plaintext
+        hint_level:
+          $ref: '#/components/schemas/Level'
+        parsed_error:
+          type: object
+          nullable: true
+          properties:
+            error_category:
+              type: string
+              nullable: true
+            error_type:
+              type: string
+              nullable: true
+            error_message:
+              type: string
+              nullable: true
+            error_line:
+              type: integer
+              minimum: 1
+              nullable: true
+        raw_diagnostics:
+          type: array
+          default: []
+          items:
+            type: object
+            description: Hình dạng diagnostic lấy từ Contract 1 sau khi chốt với BE.
+        terminal_log:
+          type: string
+          nullable: true
+        conversation_history:
+          type: array
+          default: []
+          items:
+            type: object
+            required: [role, content]
+            properties:
+              role:
+                type: string
+                enum: [user, assistant]
+              content:
+                type: string
+              hint_level:
+                $ref: '#/components/schemas/Level'
+        execution_trace:
+          type: object
+          nullable: true
+          description: PoC dùng null. Xác nhận schema với BE khi hỗ trợ trace.
+    Reference:
+      type: object
+      required: [title, source, programming_language, snippet]
+      properties:
+        title:
+          type: string
+        source:
+          type: string
+        programming_language:
+          type: string
+        snippet:
+          type: string
+    DiagnoseResponse:
+      type: object
+      required: [level, answer, suggested_code, references]
+      properties:
+        level:
+          $ref: '#/components/schemas/Level'
+        answer:
+          type: string
+          minLength: 1
+        suggested_code:
+          type: string
+          nullable: true
+          description: Null ở Level 1–2 và khi Level 3 chưa đủ căn cứ đề xuất.
+        references:
+          type: array
+          items:
+            $ref: '#/components/schemas/Reference'
+    ErrorResponse:
+      type: object
+      required: [request_id, error]
+      properties:
+        request_id:
+          type: string
+          format: uuid
+          nullable: true
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              enum: [INVALID_PAYLOAD, AI_ENGINE_UNAVAILABLE, AI_TIMEOUT]
+            message:
+              type: string

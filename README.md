@@ -1,28 +1,34 @@
 # AI Coding Mentor — Module 3
 
-Module 3 nhận yêu cầu từ Backend và tạo hướng dẫn gỡ lỗi theo ba cấp.
+PoC hiện đọc JSON lỗi và tạo hướng dẫn mẫu cho ca Python `IndexError` ở Level 2.
 
-## 1. Thiết lập trên Windows x64
+## 1. Clone repo
 
-Mở PowerShell ở thư mục gốc repo và chạy lệnh dưới đây. Lần đầu cần mạng. Script tự tạo `.tools` và `.venv`, cài Python và Spec Kit, kể cả khi máy chưa có Python trên PATH.
+Trên Windows x64, mở PowerShell ở thư mục em muốn tải dự án về. Máy cần có Git và kết nối mạng cho lần cài đầu tiên.
+
+```powershell
+git clone https://github.com/NT-khai/HKDN.git
+cd HKDN
+```
+
+## 2. Setup
+
+Chạy lệnh sau trong thư mục `HKDN`. Script tự chuẩn bị Python, `.venv` và Spec Kit, kể cả khi Python chưa có trên `PATH`.
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\setup.ps1
 ```
 
-## 2. Chạy PoC
+## 3. Chạy PoC
 
-Khi setup báo `Ready`, giữ [JSON mẫu](repon.json) để thử lần đầu rồi chạy từ thư mục gốc repo.
+Khi setup báo `Ready`, chạy lệnh sau với file mẫu [repon.json](repon.json) có sẵn trong repo.
 
 ```powershell
 .\.venv\Scripts\python.exe .\main.py
 ```
 
-`main.py` đọc `repon.json` và lưu kết quả tại `output/<request_id>.json`. PoC hiện trả hướng dẫn mẫu cho ca `IndexError` Level 2.
+`main.py` tự đọc `repon.json` và lưu kết quả vào `output/<request_id>.json`. Mở file trong thư mục `output` để xem hướng dẫn.
 
 ## Dùng Spec Kit
 
-Kiểm tra cài đặt bằng `.\.venv\Scripts\specify.exe check`. Để rà đặc tả, kế hoạch và task PoC, mở repo trong VS Code rồi gõ `$speckit-analyze` trong chat **Codex**.
-
-- [Kiến trúc Module 3 và quy trình Spec Kit](doc/MODULE_3_AI_RAG.md)
-- [Hướng dẫn test PoC](specs/001-module-3-diagnose/quickstart.md) và [task triển khai](specs/001-module-3-diagnose/tasks.md)
+Repo đã khởi tạo Spec Kit. Mở `HKDN` trong VS Code và gõ `$speckit-analyze` trong chat **Codex** để thử rà tài liệu. [Lệnh và prompt Spec Kit](doc/MODULE_3_AI_RAG.md#lệnh-và-prompt-cho-poc-module-3)

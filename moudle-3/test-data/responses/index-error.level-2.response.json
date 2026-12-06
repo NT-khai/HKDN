@@ -1,6 +1,0 @@
-{
-  "level": "Level 2",
-  "answer": "Ở dòng 22, vòng lặp cho phép i bằng len(arr). Khi đó, truy cập arr[i] ở dòng 23 vượt chỉ số cuối cùng của danh sách. Em hãy so sánh giá trị i và len(arr) ở lượt cuối để xác nhận.",
-  "suggested_code": null,
-  "references": []
-}

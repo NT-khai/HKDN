@@ -23,7 +23,7 @@ if (!(Test-Path -LiteralPath .\.env)) { Copy-Item .\.env.example .\.env }
 notepad .\.env
 ```
 
-## 3. Chạy `main.py` và đọc kết quả
+## 3. Chạy `main.py` → lưu JSON vào `output/`
 
 Từ `moudle-3`, chạy ca mặc định bằng `.\.venv\Scripts\python.exe .\main.py` hoặc chọn một JSON trong [`test-data/requests/`](test-data/requests/).
 
@@ -41,7 +41,7 @@ if ($LASTEXITCODE -eq 0) {
 
 Kết quả nằm trong `output/<request_id>.json`. Mở lại file này để xem kết quả đã lưu.
 
-## 4. Chạy FastAPI và gửi HTTP
+## 4. Gửi HTTP → lưu JSON vào `output/`
 
 **PowerShell 1** · Từ `moudle-3`, bật API và giữ cửa sổ mở.
 
@@ -49,28 +49,44 @@ Kết quả nằm trong `output/<request_id>.json`. Mở lại file này để x
 .\.venv\Scripts\python.exe -m uvicorn app.api:app --host 127.0.0.1 --port 8001 --log-level info
 ```
 
-**PowerShell 2** · Từ `moudle-3`, gửi JSON mẫu.
+**PowerShell 2** · Từ `moudle-3`, gửi JSON mẫu và lưu phản hồi thành `output/<request_id>.json`.
 
 ```powershell
-Invoke-RestMethod -Uri "http://127.0.0.1:8001/internal/v1/health"
-
 $inputFile = ".\test-data\requests\async-order-mapping.level-2.json"
 $body = [System.IO.File]::ReadAllBytes((Resolve-Path -LiteralPath $inputFile).Path)
 
-$result = Invoke-RestMethod `
-    -Uri "http://127.0.0.1:8001/internal/v1/ai/diagnose" `
-    -Method Post `
-    -ContentType "application/json; charset=utf-8" `
-    -Body $body
+try {
+    $result = Invoke-RestMethod `
+        -Uri "http://127.0.0.1:8001/internal/v1/ai/diagnose" `
+        -Method Post `
+        -ContentType "application/json; charset=utf-8" `
+        -Body $body `
+        -ErrorAction Stop
 
-$result.answer
-$result.suggested_code
+    $requestId = (Get-Content -LiteralPath $inputFile -Raw -Encoding UTF8 | ConvertFrom-Json).request_id
+    $outputDir = (New-Item -ItemType Directory -Path .\output -Force).FullName
+    $outputFile = Join-Path $outputDir "$requestId.json"
+    [System.IO.File]::WriteAllText($outputFile, ($result | ConvertTo-Json -Depth 10))
+
+    $outputFile
+    $result.answer
+    $result.suggested_code
+} catch {
+    if ($_.ErrorDetails.Message) {
+        $_.ErrorDetails.Message
+    } else {
+        throw
+    }
+}
 ```
 
-Ca `asyncio` dùng Level 2 nên `suggested_code` là `null`. Để thử bản sửa ở Level 3, đổi `$inputFile` thành `".\test-data\requests\type-and-logic-errors.level-3.json"` rồi chạy lại khối lệnh. Dùng `$result | ConvertTo-Json -Depth 5` để xem toàn bộ phản hồi.
+Ca `asyncio` dùng Level 2 nên `suggested_code` là `null`. Để thử bản sửa ở Level 3, dùng `".\test-data\requests\type-and-logic-errors.level-3.json"`.
 
-## 5. Xem log và lỗi khi gọi Gemini
+Cả hai cách dùng cùng tên file theo `request_id`. Nếu chạy lại cùng ca, lần thành công mới nhất sẽ ghi đè file cũ.
 
+## 5. Đọc kết quả và log lỗi Gemini
+
+- **Kết quả** · Mở file JSON vừa in ra. Trường `answer` chứa hướng dẫn, `suggested_code` chứa bản sửa nếu có.
 - **`main.py`** · Xem dòng `Lỗi:` trong PowerShell nếu chạy thất bại.
-- **HTTP** · Xem mã trạng thái trong cửa sổ Uvicorn. Xem chi tiết lỗi từ request thất bại bằng `$Error[0].ErrorDetails.Message` ngay trong cửa sổ gửi request.
+- **HTTP** · Xem mã trạng thái trong cửa sổ Uvicorn. Đọc nội dung lỗi bằng `$Error[0].ErrorDetails.Message` trong cửa sổ gửi request.
 - **`400`** · Kiểm tra JSON đầu vào. **`502`** · Đọc thông báo để kiểm tra key, model, quota hoặc phản hồi Gemini. **`504`** · Gemini phản hồi quá thời gian chờ.

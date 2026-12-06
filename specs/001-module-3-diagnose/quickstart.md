@@ -10,7 +10,7 @@ Contract 2 nháp nằm ở [OpenAPI](contracts/diagnose.openapi.yaml). Fixture [
 .\.venv\Scripts\python.exe .\main.py
 ```
 
-Kết quả nằm trong `output/<request_id>.json`. PoC hiện dùng hướng dẫn soạn sẵn cho ca `IndexError` Level 2. Có thể dùng cùng ca với `request_id` UUID v4 khác để tạo file kết quả riêng.
+Kết quả nằm trong `output/<request_id>.json`. Luồng trực tiếp hỗ trợ Python Level 2 cho `KeyError` và ca vòng lặp `IndexError` trong fixture. Có thể chạy `main.py` kèm đường dẫn file để thử fixture `IndexError` mà không cần sửa `repon.json`.
 
 ## Kiểm thử sau khi có service Module 3
 

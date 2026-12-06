@@ -1,30 +1,47 @@
 # AI Coding Mentor — Module 3
 
-PoC hiện đọc JSON lỗi và tạo hướng dẫn mẫu cho ca Python `IndexError` ở Level 2.
+PoC đọc JSON lỗi Python và tạo hướng dẫn Level 2 cho `KeyError` và ca vòng lặp `IndexError` trong file mẫu.
 
 ## 1. Clone repo
 
-Trên Windows x64, mở PowerShell ở thư mục em muốn tải dự án về. Máy cần có Git và kết nối mạng cho lần cài đầu tiên.
+Mở PowerShell trên máy đã có Git và Python 3.12. Lần setup đầu tiên cần mạng.
 
 ```powershell
 git clone https://github.com/NT-khai/HKDN.git
 cd HKDN
 ```
 
-## 2. Setup
+## 2. Tạo `.venv`
 
-Chạy lệnh sau trong thư mục `HKDN`. Script tự chuẩn bị Python, `.venv` và Spec Kit, kể cả khi Python chưa có trên `PATH`.
+```powershell
+python --version
+python -m venv .venv
+```
+
+Nếu `python` trỏ đến phiên bản khác, chạy `py -3.12 -m venv .venv` khi máy có Python Launcher.
+
+## 3. Kích hoạt `.venv`
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+Khi kích hoạt thành công, PowerShell hiện `(.venv)`. Nếu PowerShell chặn script, chạy `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` rồi kích hoạt lại. Thiết lập này chỉ áp dụng cho phiên PowerShell hiện tại.
+
+## 4. Setup Spec Kit
+
+Chạy lệnh sau để cài Specify CLI vào `.venv`.
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\setup.ps1
 ```
 
-## 3. Chạy PoC
+## 5. Chạy PoC
 
 Khi setup báo `Ready`, chạy lệnh sau với file mẫu [repon.json](repon.json) có sẵn trong repo.
 
 ```powershell
-.\.venv\Scripts\python.exe .\main.py
+python .\main.py
 ```
 
 `main.py` tự đọc `repon.json` và lưu kết quả vào `output/<request_id>.json`. Mở file trong thư mục `output` để xem hướng dẫn.

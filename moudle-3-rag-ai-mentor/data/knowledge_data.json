@@ -1,0 +1,42 @@
+[
+	{
+		"document_id": "DOC_PY_ERR_01",
+		"user_id": "USR_STUDENT_TEST",
+		"title": "Xử lý ZeroDivisionError",
+		"source": "python_best_practices.md",
+		"programming_language": "python",
+		"content": "ZeroDivisionError xảy ra khi chia hoặc lấy phần dư với mẫu số bằng 0. Trong bài tính trung bình mảng, lỗi xảy ra khi mảng rỗng khiến len(arr) = 0. Hướng sư phạm: yêu cầu người học tự kiểm tra độ dài mảng trước phép chia và suy nghĩ cách xử lý trường hợp rỗng."
+	},
+	{
+		"document_id": "DOC_PY_ERR_02",
+		"user_id": "USR_STUDENT_TEST",
+		"title": "Bẫy lỗi IndexError",
+		"source": "docs.python.org/3/library/stdtypes.html",
+		"programming_language": "python",
+		"content": "IndexError: list index out of range xuất hiện khi truy cập chỉ số ngoài khoảng 0 đến len(list)-1. Nguyên nhân phổ biến: vòng lặp range(len(list) + 1) hoặc quên rằng chỉ số bắt đầu từ 0."
+	},
+	{
+		"document_id": "DOC_PY_ERR_03",
+		"user_id": "USR_STUDENT_TEST",
+		"title": "Lỗi logic vòng lặp off-by-one",
+		"source": "python_best_practices.md",
+		"programming_language": "python",
+		"content": "Off-by-one là lỗi logic im lặng: chương trình không crash nhưng kết quả sai do vòng lặp chạy thừa hoặc thiếu một phần tử. Cách debug: đặt breakpoint ở đầu vòng lặp và theo dõi giá trị biến chỉ số qua từng vòng."
+	},
+	{
+		"document_id": "DOC_OTHER_01",
+		"user_id": "USR_OTHER",
+		"title": "Tài liệu riêng của người dùng khác",
+		"source": "private_user_document.md",
+		"programming_language": "python",
+		"content": "ZeroDivisionError: tài liệu RIÊNG của USR_OTHER, không được lộ cho người dùng khác."
+	},
+	{
+		"document_id": "DOC_PY_SEQUENCE_SHARED",
+		"user_id": "__shared__",
+		"title": "Python sequence indexing rules",
+		"source": "docs.python.org/3/library/stdtypes.html",
+		"programming_language": "python",
+		"content": "Sequence indices start at zero and end at len(sequence) - 1. Accessing index len(sequence), including through range(len(sequence) + 1), raises IndexError."
+	}
+]

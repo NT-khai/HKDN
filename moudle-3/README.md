@@ -54,13 +54,20 @@ Kết quả nằm trong `output/<request_id>.json`. Mở lại file này để x
 ```powershell
 Invoke-RestMethod -Uri "http://127.0.0.1:8001/internal/v1/health"
 
-$inputFile = ".\test-data\requests\type-and-logic-errors.level-3.json"
+$inputFile = ".\test-data\requests\async-order-mapping.level-2.json"
 $body = [System.IO.File]::ReadAllBytes((Resolve-Path -LiteralPath $inputFile).Path)
-$result = Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:8001/internal/v1/ai/diagnose" -ContentType "application/json; charset=utf-8" -Body $body
-$result | ConvertTo-Json -Depth 5
+
+$result = Invoke-RestMethod `
+    -Uri "http://127.0.0.1:8001/internal/v1/ai/diagnose" `
+    -Method Post `
+    -ContentType "application/json; charset=utf-8" `
+    -Body $body
+
+$result.answer
+$result.suggested_code
 ```
 
-Dùng `$result.answer` để xem lời hướng dẫn và `$result.suggested_code` để xem bản sửa ở Level 3 khi Gemini cung cấp.
+Ca `asyncio` dùng Level 2 nên `suggested_code` là `null`. Để thử bản sửa ở Level 3, đổi `$inputFile` thành `".\test-data\requests\type-and-logic-errors.level-3.json"` rồi chạy lại khối lệnh. Dùng `$result | ConvertTo-Json -Depth 5` để xem toàn bộ phản hồi.
 
 ## 5. Xem log và lỗi khi gọi Gemini
 

@@ -1,0 +1,217 @@
+{
+  "info": {
+    "name": "AI Coding Mentor - Module 3 Contract 2",
+    "description": "Postman tests for the implemented AI & RAG Engine. Module 2 /api/v1 routes are not included because the Backend service is not in this workspace.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "aiEngineUrl",
+      "value": "http://127.0.0.1:8001"
+    },
+    {
+      "key": "internalApiKey",
+      "value": "replace-with-AI_SERVICE_API_KEY-from-local-env"
+    },
+    {
+      "key": "userId",
+      "value": "USR_STUDENT_TEST"
+    }
+  ],
+  "item": [
+    {
+      "name": "01. Health",
+      "item": [
+        {
+          "name": "AI Engine health",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('health returns 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('service identifies Module 3', function () { pm.expect(pm.response.json().service).to.eql('module3-ai-rag-engine'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{aiEngineUrl}}/internal/v1/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02. Contract 2 - Pedagogy Levels",
+      "item": [
+        {
+          "name": "Diagnose - Level 1 hint only",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('diagnosis succeeds', function () { pm.response.to.have.status(200); pm.expect(body.status).to.eql('success'); });",
+                  "pm.test('Contract 2 identifiers and level are returned', function () { pm.expect(body.request_id).to.eql('postman-level-1'); pm.expect(body.level).to.eql('Level 1'); });",
+                  "pm.test('Level 1 never returns suggested code', function () { pm.expect(body.suggested_code).to.be.oneOf([null, '']); });",
+                  "pm.test('references use the Contract 2 schema', function () { pm.expect(body.references).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Internal-API-Key",
+                "value": "{{internalApiKey}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"request_id\": \"postman-level-1\",\n  \"session_id\": \"postman-session-1\",\n  \"user_id\": \"{{userId}}\",\n  \"use_user_docs\": true,\n  \"message\": \"Chỉ gợi ý nguyên nhân, không sửa code.\",\n  \"code_snippet\": \"def sum_elements(arr):\\n    total = 0\\n    for i in range(len(arr) + 1):\\n        total += arr[i]\\n    return total\",\n  \"line_offset\": 20,\n  \"language\": \"python\",\n  \"hint_level\": \"Level 1\",\n  \"parsed_error\": {\n    \"error_category\": \"RUNTIME\",\n    \"error_type\": \"IndexError\",\n    \"error_message\": \"list index out of range\",\n    \"error_line\": 23\n  },\n  \"raw_diagnostics\": [],\n  \"terminal_log\": \"IndexError: list index out of range\",\n  \"conversation_history\": [],\n  \"execution_trace\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{aiEngineUrl}}/internal/v1/ai/diagnose"
+          }
+        },
+        {
+          "name": "Diagnose - Level 2 detailed explanation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('diagnosis succeeds', function () { pm.response.to.have.status(200); pm.expect(body.status).to.eql('success'); });",
+                  "pm.test('Level 2 is echoed', function () { pm.expect(body.level).to.eql('Level 2'); });",
+                  "pm.test('Level 2 never returns suggested code', function () { pm.expect(body.suggested_code).to.be.oneOf([null, '']); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Internal-API-Key",
+                "value": "{{internalApiKey}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"request_id\": \"postman-level-2\",\n  \"session_id\": \"postman-session-2\",\n  \"user_id\": \"{{userId}}\",\n  \"use_user_docs\": true,\n  \"message\": \"Phân tích nguyên nhân và chỉ tôi vị trí đặt breakpoint.\",\n  \"code_snippet\": \"def sum_elements(arr):\\n    total = 0\\n    for i in range(len(arr) + 1):\\n        total += arr[i]\\n    return total\",\n  \"line_offset\": 20,\n  \"language\": \"python\",\n  \"hint_level\": \"Level 2\",\n  \"parsed_error\": {\n    \"error_category\": \"RUNTIME\",\n    \"error_type\": \"IndexError\",\n    \"error_message\": \"list index out of range\",\n    \"error_line\": 23\n  },\n  \"raw_diagnostics\": [],\n  \"terminal_log\": \"IndexError: list index out of range\",\n  \"conversation_history\": [],\n  \"execution_trace\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{aiEngineUrl}}/internal/v1/ai/diagnose"
+          }
+        },
+        {
+          "name": "Diagnose - Level 3 explicit code fix",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('diagnosis succeeds', function () { pm.response.to.have.status(200); pm.expect(body.status).to.eql('success'); });",
+                  "pm.test('Level 3 is echoed', function () { pm.expect(body.level).to.eql('Level 3'); });",
+                  "pm.test('explicit fix request returns code', function () { pm.expect(body.suggested_code).to.be.a('string').and.not.empty; });",
+                  "pm.test('references are present', function () { pm.expect(body.references).to.be.an('array').that.is.not.empty; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Internal-API-Key",
+                "value": "{{internalApiKey}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"request_id\": \"postman-level-3\",\n  \"session_id\": \"postman-session-3\",\n  \"user_id\": \"{{userId}}\",\n  \"use_user_docs\": true,\n  \"message\": \"Sửa hoàn chỉnh đoạn code lỗi và trả lại code đã sửa giúp tôi.\",\n  \"code_snippet\": \"def sum_elements(arr):\\n    total = 0\\n    for i in range(len(arr) + 1):\\n        total += arr[i]\\n    return total\",\n  \"line_offset\": 20,\n  \"language\": \"python\",\n  \"hint_level\": \"Level 3\",\n  \"parsed_error\": {\n    \"error_category\": \"RUNTIME\",\n    \"error_type\": \"IndexError\",\n    \"error_message\": \"list index out of range\",\n    \"error_line\": 23\n  },\n  \"raw_diagnostics\": [],\n  \"terminal_log\": \"IndexError: list index out of range\",\n  \"conversation_history\": [],\n  \"execution_trace\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{aiEngineUrl}}/internal/v1/ai/diagnose"
+          }
+        }
+      ]
+    },
+    {
+      "name": "03. Service Authentication",
+      "item": [
+        {
+          "name": "Diagnose rejects wrong internal key",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('wrong key is rejected', function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Internal-API-Key",
+                "value": "definitely-wrong-key"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"request_id\": \"postman-wrong-key\",\n  \"user_id\": \"{{userId}}\",\n  \"code_snippet\": \"print(1)\",\n  \"hint_level\": \"Level 1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{aiEngineUrl}}/internal/v1/ai/diagnose"
+          }
+        }
+      ]
+    }
+  ]
+}

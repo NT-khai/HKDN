@@ -4,6 +4,24 @@ info:
   version: 0.1.0
   description: Bản nháp cho PoC. Đối chiếu với file BE trước khi tích hợp.
 paths:
+  /internal/v1/health:
+    get:
+      operationId: health
+      responses:
+        '200':
+          description: Module 3 đang nhận request.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, service]
+                properties:
+                  status:
+                    type: string
+                    enum: [ok]
+                  service:
+                    type: string
+                    enum: [module3-ai-rag-engine]
   /internal/v1/ai/diagnose:
     post:
       operationId: diagnoseCode
@@ -25,19 +43,37 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                allOf:
+                  - $ref: '#/components/schemas/ErrorResponse'
+                  - properties:
+                      error:
+                        properties:
+                          code:
+                            enum: [INVALID_PAYLOAD]
         '502':
           description: AI_ENGINE_UNAVAILABLE
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                allOf:
+                  - $ref: '#/components/schemas/ErrorResponse'
+                  - properties:
+                      error:
+                        properties:
+                          code:
+                            enum: [AI_ENGINE_UNAVAILABLE]
         '504':
           description: AI_TIMEOUT
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                allOf:
+                  - $ref: '#/components/schemas/ErrorResponse'
+                  - properties:
+                      error:
+                        properties:
+                          code:
+                            enum: [AI_TIMEOUT]
 components:
   schemas:
     RequestId:
@@ -132,11 +168,13 @@ components:
               content:
                 type: string
               hint_level:
-                $ref: '#/components/schemas/Level'
+                type: string
+                nullable: true
+                enum: [Level 1, Level 2, Level 3, null]
         execution_trace:
           type: object
           nullable: true
-          description: PoC dùng null. Xác nhận schema với BE khi hỗ trợ trace.
+          description: Ca IndexError dùng null. PoC KeyError có thể dùng locals nếu BE gửi.
     Reference:
       type: object
       required: [title, source, programming_language, snippet]
@@ -152,6 +190,17 @@ components:
     DiagnoseResponse:
       type: object
       required: [level, answer, suggested_code, references]
+      oneOf:
+        - properties:
+            level:
+              enum: [Level 1, Level 2]
+            suggested_code:
+              type: string
+              nullable: true
+              enum: [null]
+        - properties:
+            level:
+              enum: [Level 3]
       properties:
         level:
           $ref: '#/components/schemas/Level'

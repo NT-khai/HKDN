@@ -14,7 +14,8 @@
 - [ ] T005 [US1] Cài request, response và router trong `app/api/`, kiểm schema với fixture Contract 2 ở `tests/contract/` (FR-P01, FR-P05, SC-01).
 - [ ] T006 [US1] Xây dựng kiểu bằng chứng và ánh xạ file/dòng trong `app/domain/evidence.py`, và phân tích tĩnh trong `app/infrastructure/python_ast.py` (FR-P02, SC-01).
 - [ ] T007 [US1] Viết quy tắc cấp độ và lọc history/trích dẫn trong `app/domain/pedagogy.py`. Kiểm tra hạ từ Level 3 xuống Level 1–2 trong `tests/domain/` (FR-P03, SC-02).
-- [ ] T008 [US1] Kết nối adapter Ollama và validator vào use case `app/application/diagnose.py`, kiểm ba cấp với stub và một lần bằng model local (FR-P03, FR-P05, SC-01, SC-02).
+- [ ] T008 [US1] Kết nối AI qua API key ở `app/ai.py` và validator ở `app/diagnosis.py`. Kiểm ba cấp với stub và một lần với model đã cấu hình (FR-P03, FR-P05, SC-01, SC-02).
+- [X] T015 [US1] Đọc quy trình từ `runtime-policy.json` cho CLI và HTTP. Kiểm ba cấp, thay đổi cấu hình và từ chối câu trả lời thiếu bước bằng phản hồi Gemini mô phỏng (FR-P03, SC-06).
 
 ## Phase 3 — US2 · Lỗi, thiếu dữ liệu và deadline
 

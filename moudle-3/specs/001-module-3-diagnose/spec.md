@@ -8,12 +8,13 @@
 
 ### US1 — Hiểu và sửa lỗi theo cấp độ (P1)
 
-Khi người học gặp `IndexError`, họ nhận được hướng dẫn vừa đủ với cấp đã chọn để tự kiểm tra lỗi.
+Khi người học gửi code, lỗi hoặc kết quả sai, họ nhận được hướng dẫn vừa đủ với cấp đã chọn để tự kiểm tra. `IndexError` là một ca hồi quy.
 
 1. Với ca mẫu, Level 1 chỉ hướng người học kiểm tra giới hạn của vòng lặp. `suggested_code` là `null`.
 2. Cùng ca đó, Level 2 giải thích điều kiện ở dòng 22 dẫn đến truy cập vượt giới hạn ở dòng 23 và đưa bước xác nhận. `suggested_code` là `null`.
 3. Level 3 đề xuất thay đổi trong phạm vi snippet, giải thích thay đổi và gợi ý kiểm tra với danh sách rỗng và có phần tử.
 4. Khi hạ từ Level 3 xuống Level 1–2, câu trả lời và nguồn hiển thị giữ đúng mức gợi ý dù BE gửi lịch sử có lời giải.
+5. Với ca thống kê đơn hàng, traceback chỉ có `TypeError`. Level 3 còn chỉ ra lỗi đếm đơn chưa thanh toán và đề xuất một bản sửa cho cả hai vấn đề có bằng chứng.
 
 ### US2 — Nhận phản hồi hữu ích khi dữ liệu thiếu (P1)
 
@@ -39,9 +40,9 @@ Người học muốn thấy nguồn đã hỗ trợ lời giải để có th�
 | --- | --- |
 | FR-P01 | Nhận request diagnose theo Contract 2, kiểm tra kiểu, UUID v4, cấp độ và điều kiện ít nhất có `message` hoặc `code_snippet`. |
 | FR-P02 | Đối chiếu vị trí từ đoạn code, lỗi đã chuẩn hóa, diagnostics và log. Quy ước `line_offset` 1-based. Khi không biết đường dẫn hoặc dòng đầu, ghi rõ giới hạn phân tích. |
-| FR-P03 | Trả hướng dẫn đúng ba cấp. Kiểm tra cả lời giải trong `answer`, đề xuất code và trích dẫn khi áp chính sách Level 1–2. |
+| FR-P03 | Gọi Gemini để sinh nội dung cho từng bước của cấp được chọn theo [cấu hình chạy](runtime-policy.json). Rà lỗi cú pháp, lỗi khi chạy và lỗi logic có bằng chứng trong ngữ cảnh; phân biệt lỗi đã thấy với lỗi dự đoán sau khi xử lý lỗi chặn. Kiểm tra số bước, nội dung rỗng, đề xuất code và các giới hạn của Level 1–2. Gộp các bước vào `answer` theo thứ tự cấu hình. |
 | FR-P04 | Truy xuất tài liệu theo phạm vi, chỉ trích nguồn đã dùng, tiếp tục xử lý khi nguồn tri thức không khả dụng. |
-| FR-P05 | Trả envelope thành công bốn trường hoặc lỗi HTTP có cấu trúc. Chuyển timeout thành `504` trước deadline BE khi có thể. |
+| FR-P05 | Trả envelope thành công bốn trường hoặc lỗi HTTP có cấu trúc. Giới hạn thời gian gọi AI tối đa 20 giây và trả `504` khi hết thời gian để BE nhận được trước deadline 25 giây. |
 | FR-P06 | Giữ `request_id` để đối chiếu và chỉ ghi metadata vận hành. Dùng code, log và tài liệu làm dữ liệu tham chiếu trong quá trình phân tích. |
 
 Đối chiếu SRS Module 3 FR-01..03 với FR-P01..02; FR-04 với FR-P04; FR-05..10 với FR-P02..04; FR-11 với FR-P05. Ingest/delete, CRUD tri thức, kho cá nhân và quản lý phiên bản index có thiết kế trong kế hoạch, triển khai sau PoC diagnose.
@@ -52,7 +53,8 @@ Người học muốn thấy nguồn đã hỗ trợ lời giải để có th�
 - SC-02 · Các ca Level 1–2 không cung cấp lời giải hoàn chỉnh, kể cả khi lịch sử chứa bản sửa.
 - SC-03 · Ca có RAG trỏ đúng nguồn được sử dụng; ca RAG lỗi vẫn trả hướng dẫn hữu ích.
 - SC-04 · Ca payload sai và ca quá deadline khớp HTTP status và error code trong contract.
-- SC-05 · Thu thập độ trễ p50/p95 trên máy demo. Ngưỡng chất lượng và độ trễ được chọn sau baseline; giới hạn chờ là Extension 30 giây, BE 25 giây, Module 3 đề xuất 23 giây, Ollama tối đa 20 giây và luôn gói trong thời gian còn lại.
+- SC-05 · Thu thập độ trễ p50/p95 trên máy demo. Ngưỡng chất lượng và độ trễ được chọn sau baseline. Giới hạn chờ là Extension 30 giây, BE 25 giây, Module 3 đề xuất 23 giây và cuộc gọi AI tối đa 20 giây.
+- SC-06 · Cùng một bản triển khai đọc được thay đổi tiêu đề, thứ tự và hướng dẫn từ `runtime-policy.json`. CLI và HTTP trả đủ nội dung các bước cấp đã chọn. Phản hồi thiếu bước hoặc có bước rỗng trả lỗi.
 
 ## Clarifications
 

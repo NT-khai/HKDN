@@ -1,0 +1,33 @@
+{
+  "request_id": "a9e0a859-195c-4565-9092-22137ae99c96",
+  "session_id": "284d0db9-ccaa-4c85-9cfe-806b63018fbf",
+  "user_id": null,
+  "use_user_docs": false,
+  "message": "Hãy sửa hàm thống kê. Theo hợp đồng, amount luôn là chuỗi số nguyên theo đơn vị nhỏ nhất. Chỉ cộng và đếm đơn paid. Với ba đơn trong trace, kết quả đúng là total=150 và paid_count=2. Hãy rà cả lỗi khiến hàm dừng lẫn những điểm có thể trả sai kết quả sau khi lỗi đầu tiên được xử lý.",
+  "code_snippet": "def summarize_orders(rows):\n    total = 0\n    for row in rows:\n        if row[\"status\"] == \"paid\":\n            total += row[\"amount\"]\n    return {\"total\": total, \"paid_count\": len(rows)}",
+  "relative_path": "src/orders/report.py",
+  "line_offset": 30,
+  "language": "python",
+  "hint_level": "Level 3",
+  "parsed_error": {
+    "error_category": "RUNTIME",
+    "error_type": "TypeError",
+    "error_message": "unsupported operand type(s) for +=: 'int' and 'str'",
+    "error_line": 34
+  },
+  "raw_diagnostics": [],
+  "terminal_log": "Traceback (most recent call last):\n  File \"src/orders/report.py\", line 34, in summarize_orders\n    total += row[\"amount\"]\nTypeError: unsupported operand type(s) for +=: 'int' and 'str'",
+  "conversation_history": [],
+  "execution_trace": {
+    "function": "summarize_orders",
+    "locals_at_error": {
+      "total": 0,
+      "row": {"status": "paid", "amount": "120"},
+      "rows": [
+        {"status": "paid", "amount": "120"},
+        {"status": "pending", "amount": "80"},
+        {"status": "paid", "amount": "30"}
+      ]
+    }
+  }
+}

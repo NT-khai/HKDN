@@ -230,7 +230,7 @@ Spec Kit còn có các luồng riêng cho đánh giá ý tưởng, sửa lỗi v
 
 ### Lệnh và prompt cho PoC Module 3
 
-Mở repo HKDN trong VS Code. Lệnh `specify init` chạy trong **PowerShell**. Các lệnh bắt đầu bằng `$speckit-` chạy **từng lệnh trong chat Codex**. Feature của nhóm là `specs/001-module-3-diagnose/`.
+Mở thư mục `HKDN/moudle-3` trong VS Code. Lệnh `specify init` chạy trong **PowerShell** từ `moudle-3`. Các lệnh bắt đầu bằng `$speckit-` chạy **từng lệnh trong chat Codex**. Feature của nhóm là `specs/001-module-3-diagnose/` bên trong thư mục này.
 
 **0. Init** · Chỉ dùng để khởi tạo lần đầu sau khi chạy [setup](../README.md). Repo HKDN đã có `.specify/` và bộ skill Codex, nên nhóm dùng luôn cấu hình hiện tại.
 
@@ -247,7 +247,7 @@ $speckit-constitution Cập nhật nguyên tắc cho AI Coding Mentor Module 3 d
 **2. Specify** · Ghi hành vi và tiêu chí nghiệm thu vào `spec.md`.
 
 ```text
-$speckit-specify Dùng SPECIFY_FEATURE_DIRECTORY=specs/001-module-3-diagnose để cập nhật đặc tả PoC Module 3. Dùng repon.json làm ca IndexError mẫu. Level 1 đưa câu hỏi gợi mở, Level 2 giải thích nguyên nhân và Level 3 có thể đề xuất bản sửa. Quy định hành vi khi thiếu bằng chứng, khi RAG lỗi và khi quá deadline. Ghi tiêu chí đầu vào, đầu ra và kiểm thử cho từng ca. Ghi rõ các phần Contract 2 còn là giả định.
+$speckit-specify Dùng SPECIFY_FEATURE_DIRECTORY=specs/001-module-3-diagnose để cập nhật đặc tả PoC Module 3. Dùng test-data/requests/index-error.level-2.json làm ca IndexError mẫu. Level 1 đưa câu hỏi gợi mở, Level 2 giải thích nguyên nhân và Level 3 có thể đề xuất bản sửa. Quy định hành vi khi thiếu bằng chứng, khi RAG lỗi và khi quá deadline. Ghi tiêu chí đầu vào, đầu ra và kiểm thử cho từng ca. Ghi rõ các phần Contract 2 còn là giả định.
 ```
 
 **3. Clarify** · Bước nên chạy tiếp theo cho repo hiện tại. Dùng JSON của BE khi có.
@@ -259,7 +259,7 @@ $speckit-clarify Đối chiếu spec.md và OpenAPI của feature 001-module-3-d
 **4. Plan** · Thiết kế cách triển khai và cập nhật OpenAPI nháp.
 
 ```text
-$speckit-plan Cập nhật kiến trúc bốn tầng của feature 001-module-3-diagnose. Thiết kế FastAPI, use case DiagnoseCode, quy tắc hướng dẫn trong Domain và adapter Python AST, Ollama, ChromaDB. Ghi cách áp deadline và trả lỗi theo Contract 2. Giữ main.py làm luồng PoC đọc repon.json và ghi output/<request_id>.json. Cập nhật plan, mô hình dữ liệu, OpenAPI và hướng dẫn kiểm thử theo các quyết định đã chốt.
+$speckit-plan Cập nhật kiến trúc bốn tầng của feature 001-module-3-diagnose. Thiết kế FastAPI, use case DiagnoseCode, quy tắc hướng dẫn trong Domain và adapter Python AST, Ollama, ChromaDB. Ghi cách áp deadline và trả lỗi theo Contract 2. Giữ main.py làm luồng PoC đọc test-data/requests/repon.json và ghi output/<request_id>.json. Cập nhật plan, mô hình dữ liệu, OpenAPI và hướng dẫn kiểm thử theo các quyết định đã chốt.
 ```
 
 **5. Checklist** · Bước rà yêu cầu trước khi tạo task.

@@ -80,5 +80,14 @@ if ($installedVersion -ne $specKitVersion -or !(Test-Path -LiteralPath $specifyE
     if ($LASTEXITCODE -ne 0) { throw 'Installing Specify CLI failed.' }
 }
 
-Write-Host "Ready: Python 3.12 and Specify CLI $specKitVersion in .venv."
-Write-Host 'From the repo root, run .\.venv\Scripts\specify.exe check.'
+$requirements = Join-Path $repoRoot 'requirements.txt'
+& $venvPython -m pip --disable-pip-version-check --no-cache-dir install -r $requirements
+if ($LASTEXITCODE -ne 0) { throw 'Installing Module 3 dependencies failed.' }
+
+$featureState = Join-Path $repoRoot '.specify\feature.json'
+if (!(Test-Path -LiteralPath $featureState)) {
+    '{"feature_directory":"specs/001-module-3-diagnose"}' | Set-Content -LiteralPath $featureState -Encoding ascii
+}
+
+Write-Host "Ready: Python 3.12, Module 3 API and Specify CLI $specKitVersion in .venv."
+Write-Host 'From moudle-3, run .\.venv\Scripts\specify.exe check.'
